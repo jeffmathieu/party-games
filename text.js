@@ -1,0 +1,47 @@
+// Every sentence in the app, in both languages.
+const TEXT = {
+  en: {
+    who: "Who's playing?", language: "Language", addPlayer: "Add a player", add: "Add",
+    taken: n => `${n} is already playing.`, max: n => `${n} players is the maximum.`,
+    nameOf: n => `Name of player ${n}`, remove: n => `Remove ${n}`,
+    need: n => `Add ${n} more player${n > 1 ? "s" : ""}`,
+    uSub: "One of you has a different word", wSub: "Guess the number with your eyes closed",
+    stop: "Stop", hold: "Hold to reveal", holdLabel: "Hold for one second to reveal",
+    stopTitle: "Stop this game?", stopYes: "Stop game", stopNo: "Keep playing", home: "Back to menu",
+    of: (a, b) => `${a} of ${b}`, yours: n => `${n}, this one's for you`, talk: "Start talking", pass: n => `Pass to ${n}`,
+    starts: n => `${n} starts`, notUndercover: n => `${n} was not undercover`,
+    describe: "Take turns describing your word in one word. Then vote someone out.", voteAgain: "Do another round, then vote again.",
+    chooseOut: "Choose who to vote out", voteOut: n => `Vote out ${n}`,
+    caught: n => `You caught ${n}`, away: n => `${n} got away with it`,
+    groupWins: "The group wins.", undercoverWins: "The undercover wins.",
+    oddWord: "Undercover's word", others: "Everyone else", playAgain: "Play again",
+    closeEyes: n => `${n}, close your eyes`, look: "Everyone else, look at the card together.", seen: "Everyone has seen it",
+    is: (n, x) => `${n} is ${x}`,
+    explain: (lo, hi, n) => `1 is ${lo}, 10 is ${hi}. Everyone names something that fits the number. ${n} guesses the number.`,
+    chooseNumber: "Choose a number", guess: n => `Guess ${n}`,
+    spotOn: "Spot on!", close: "So close, 1 off", off: n => `${n} off`,
+    theNumber: "The number", guessOf: n => `${n}'s guess`, range: (a, b) => `${a} to ${b}`, nextRound: "Next round"
+  },
+  nl: {
+    who: "Wie speelt er mee?", language: "Taal", addPlayer: "Speler toevoegen", add: "Voeg toe",
+    taken: n => `${n} speelt al mee.`, max: n => `Maximaal ${n} spelers.`,
+    nameOf: n => `Naam van speler ${n}`, remove: n => `Verwijder ${n}`,
+    need: n => `Nog ${n} speler${n > 1 ? "s" : ""} nodig`,
+    uSub: "Eén van jullie heeft een ander woord", wSub: "Raad het getal met je ogen dicht",
+    stop: "Stop", hold: "Houd ingedrukt", holdLabel: "Houd één seconde ingedrukt om te kijken",
+    stopTitle: "Dit spel stoppen?", stopYes: "Stop het spel", stopNo: "Verder spelen", home: "Terug naar menu",
+    of: (a, b) => `${a} van ${b}`, yours: n => `${n}, deze is voor jou`, talk: "Begin met praten", pass: n => `Geef door aan ${n}`,
+    starts: n => `${n} begint`, notUndercover: n => `${n} was niet undercover`,
+    describe: "Omschrijf om de beurt je woord in één woord. Stem daarna iemand weg.", voteAgain: "Doe nog een rondje en stem dan opnieuw.",
+    chooseOut: "Kies wie eruit gaat", voteOut: n => `Stem ${n} weg`,
+    caught: n => `Jullie hebben ${n} ontmaskerd`, away: n => `${n} is ermee weggekomen`,
+    groupWins: "De groep wint.", undercoverWins: "De undercover wint.",
+    oddWord: "Woord van de undercover", others: "Alle anderen", playAgain: "Nog een keer",
+    closeEyes: n => `${n}, doe je ogen dicht`, look: "De rest kijkt samen naar de kaart.", seen: "Iedereen heeft het gezien",
+    is: (n, x) => `${n} is ${x}`,
+    explain: (lo, hi, n) => `1 is ${lo}, 10 is ${hi}. Iedereen noemt iets dat bij het getal past. ${n} raadt het getal.`,
+    chooseNumber: "Kies een getal", guess: n => `Gok ${n}`,
+    spotOn: "Precies goed!", close: "Bijna, 1 ernaast", off: n => `${n} ernaast`,
+    theNumber: "Het getal", guessOf: n => `Gok van ${n}`, range: (a, b) => `${a} tot ${b}`, nextRound: "Volgende ronde"
+  }
+};

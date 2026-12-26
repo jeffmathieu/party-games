@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --ink: #16191c; --soft: #5f676e; --line: #e2e5e8; --fill: #f2f4f5;
+  --accent: #16191c; --on-accent: #ffffff;
+  --undercover: #c4371f; --wave: #0b7368;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121416; --ink: #f3f5f6; --soft: #a0a8af; --line: #2c3135; --fill: #1e2225; --accent: #f3f5f6; --on-accent: #121416; }
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 17px/1.4 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+.undercover { --accent: var(--undercover); --on-accent: #fff; }
+.wave { --accent: var(--wave); --on-accent: #fff; }
+main {
+  max-width: 480px; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
+}
+h1 { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 20px; font-weight: 650; }
+.sub { color: var(--soft); margin-top: 8px; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* top bar in a game */
+.bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 16px; color: var(--soft); }
+.bar button { min-height: 44px; padding: 0 0 0 20px; }
+
+.btn { display: block; width: 100%; min-height: 56px; padding: 12px 20px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.btn:disabled { background: var(--fill); color: var(--soft); cursor: default; }
+.btn.plain { background: none; color: var(--ink); }
+.foot { margin-top: auto; padding-top: 20px; }
+
+/* menu */
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.lang { display: flex; flex: none; margin: -4px -10px 0 0; }
+.lang button { min-width: 44px; min-height: 44px; padding: 0; color: var(--soft); }
+.lang button[aria-pressed=true] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.players { list-style: none; padding: 0; margin-top: 20px; }
+.players li, .add { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.players input, .add input { flex: 1; min-width: 0; height: 54px; border: 0; background: none; outline: none; border-radius: 0; padding: 0; }
+.players li:focus-within, .add:focus-within { border-color: var(--ink); }
+.players button { width: 48px; height: 54px; margin-right: -14px; color: var(--soft); font-size: 22px; }
+.add input::placeholder { color: var(--soft); opacity: 1; }
+.add button { min-height: 44px; padding-left: 16px; font-weight: 650; }
+.note { min-height: 24px; margin-top: 8px; font-size: 15px; color: var(--soft); }
+.games { position: sticky; bottom: 0; margin: auto -20px calc(-20px - env(safe-area-inset-bottom)); padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); background: var(--bg); display: grid; gap: 10px; }
+.game { display: block; width: 100%; text-align: left; padding: 15px 18px; border-radius: 18px; background: var(--accent); color: var(--on-accent); }
+.game b { display: block; font-size: 20px; font-weight: 650; }
+.game span { font-size: 15px; }
+.game:disabled { background: var(--fill); color: var(--soft); cursor: default; }
+
+/* the hold card */
+.card {
+  position: relative; overflow: hidden; flex: 1; width: 100%; min-height: 280px; max-height: 460px; margin: 24px 0 0;
+  border-radius: 28px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.card::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform .15s ease-out; }
+.card.holding::before { transform: scaleY(1); transition: transform 1s linear; }
+.card.open::before { transform: none; transition: none; }
+.card > div { position: relative; pointer-events: none; max-width: 100%; }
+.card .front { font-weight: 650; background: var(--fill); padding: 8px 16px; border-radius: 12px; }
+.card.open { color: var(--on-accent); justify-content: flex-start; padding-top: 48px; } /* high up, clear of the thumb */
+.card .word { font-size: 38px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.card .num { font-size: 112px; line-height: 1; font-weight: 700; }
+.card .ends { margin-top: 16px; }
+
+/* choices */
+.pick { display: grid; gap: 10px; margin-top: 24px; }
+.pick button { min-height: 54px; border-radius: 14px; background: var(--fill); padding: 8px 16px; overflow-wrap: anywhere; }
+.pick button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.names { grid-template-columns: 1fr 1fr; }
+.scale { grid-template-columns: repeat(5, 1fr); }
+.scale button { min-height: 60px; font-size: 22px; padding: 0; }
+.key { margin-top: 24px; }
+.key div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.key dt { color: var(--soft); }
+.key dd { font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+
+dialog { margin: auto; width: min(320px, calc(100vw - 40px)); border: 0; border-radius: 24px; padding: 24px 20px 12px; background: var(--bg); color: var(--ink); text-align: center; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { margin-bottom: 20px; }
+@media (max-height: 600px) { .card { min-height: 220px; } }
