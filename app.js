@@ -1,11 +1,18 @@
 "use strict";
 const app = document.getElementById("app");
 const KEY = "party-games";
-const HOLD_MS = 1000;
+const HOLD_MS = 400; // keep in step with .card.holding in style.css
 const MAX_PLAYERS = 20;
+// One per player; white text is readable on all of them.
+const COLORS = ["#c4371f", "#1f5fd1", "#17803d", "#7c3aed", "#b45309", "#c2187a", "#0b7a85", "#6b4a2f", "#4b5563", "#5a7509",
+  "#1e3a8a", "#7f1d3f", "#0f4f3c", "#a21caf", "#856600", "#0369a1", "#4c1d95", "#9c4a45", "#414f28", "#5b6885"];
 
-let S = { lang: /^nl/i.test(navigator.language) ? "nl" : "en", players: [], used: { pairs: [], cats: [] }, lastGuesser: null, game: null };
+let S = { lang: /^nl/i.test(navigator.language) ? "nl" : "en", players: [], colors: [], scores: [], used: { pairs: [], cats: [] }, lastGuesser: null, game: null };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+// colors and scores run alongside players, by position.
+S.players.forEach((_, i) => { S.colors[i] ??= freeColor(); S.scores[i] ??= 0; });
+if (S.game?.type === "undercover" && !S.game.gain) S.game = null; // left over from the version without scores
+function freeColor() { return COLORS.findIndex((_, c) => !S.colors.includes(c)); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 let T = TEXT[S.lang] || TEXT.en;
@@ -26,6 +33,7 @@ function draw(list, key) {
 /* ---------- menu ---------- */
 function menu() {
   app.className = "";
+  app.style.removeProperty("--accent");
   app.innerHTML = `
     <div class="top"><h1>${T.who}</h1>
       <div class="lang" role="group" aria-label="${T.language}">
@@ -34,7 +42,7 @@ function menu() {
       </div></div>
     <ul class="players"></ul>
     <form class="add"><input id="new" placeholder="${T.addPlayer}" aria-label="${T.addPlayer}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>${T.add}</button></form>
-    <p class="note" role="status"></p>
+    <div class="under"><p class="note" role="status"></p><button id="reset" hidden>${T.reset}</button></div>
     <div class="games">
       <button class="game undercover" id="u"><b>Undercover</b><span></span></button>
       <button class="game wave" id="w"><b>Wavelength</b><span></span></button>
@@ -54,6 +62,7 @@ function menu() {
   };
   // A name typed but not added yet still counts when a game is started.
   const start = fn => () => { if (!input.value.trim() || addPlayer(input.value)) fn(); };
+  $("#reset").onclick = () => ask(T.resetTitle, T.reset, T.cancel, () => { S.scores.fill(0); save(); playerList(); });
   $("#u").onclick = start(startUndercover);
   $("#w").onclick = start(startWave);
   playerList();
@@ -67,6 +76,8 @@ function addPlayer(raw) {
   if (!name) return false;
   if (taken(name)) { note(T.taken(name)); return false; }
   if (S.players.length >= MAX_PLAYERS) { note(T.max(MAX_PLAYERS)); return false; }
+  S.colors.push(freeColor());
+  S.scores.push(0);
   S.players.push(name);
   save(); note(""); playerList();
   return true;
@@ -74,9 +85,11 @@ function addPlayer(raw) {
 
 function playerList() {
   const ul = $(".players");
+  const scored = S.scores.some(Boolean);
+  $("#reset").hidden = !scored;
   ul.innerHTML = S.players.map((p, i) => `
-    <li><input value="${esc(p)}" data-i="${i}" aria-label="${T.nameOf(i + 1)}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done">
-    <button data-remove="${i}" aria-label="${T.remove(esc(p))}">×</button></li>`).join("");
+    <li>${dot(S.colors[i])}<input value="${esc(p)}" data-i="${i}" aria-label="${T.nameOf(i + 1)}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+    ${scored ? `<span class="score">${T.points(S.scores[i])}</span>` : ""}<button data-remove="${i}" aria-label="${T.remove(esc(p))}">×</button></li>`).join("");
   ul.querySelectorAll("input").forEach(el => {
     const i = +el.dataset.i;
     el.onkeydown = e => { if (e.key === "Enter") el.blur(); };
@@ -88,12 +101,12 @@ function playerList() {
         return;
       }
       S.players[i] = el.value = name;
-      el.nextElementSibling.setAttribute("aria-label", T.remove(name));
+      el.parentElement.querySelector("button").setAttribute("aria-label", T.remove(name));
       save(); note("");
     };
   });
   ul.querySelectorAll("button").forEach(b => b.onclick = () => {
-    S.players.splice(+b.dataset.remove, 1);
+    for (const list of [S.players, S.colors, S.scores]) list.splice(+b.dataset.remove, 1);
     save(); note(""); playerList();
   });
   const n = S.players.length;
@@ -106,10 +119,14 @@ function playerList() {
 }
 
 /* ---------- shared pieces ---------- */
-function screen(theme, title, html) {
+const dot = c => `<i class="dot" style="background:${COLORS[c]}"></i>`;
+
+function screen(theme, title, html, color) {
   app.className = theme;
+  if (color === undefined) app.style.removeProperty("--accent");
+  else app.style.setProperty("--accent", COLORS[color]);
   app.innerHTML = `<div class="bar"><span>${title}</span><button id="stop">${T.stop}</button></div>${html}`;
-  $("#stop").onclick = () => document.getElementById("leave").showModal();
+  $("#stop").onclick = () => ask(T.stopTitle, T.stopYes, T.stopNo, goHome);
   scrollTo(0, 0);
 }
 
@@ -153,7 +170,7 @@ function startUndercover() {
   const n = S.players.length;
   S.game = {
     type: "undercover", phase: "deal", players: [...S.players], turn: 0,
-    word: pair[0], odd: pair[1], undercover: rand(n), starter: rand(n), out: []
+    word: pair[0], odd: pair[1], undercover: rand(n), starter: rand(n), voted: null, gain: []
   };
   render();
 }
@@ -165,18 +182,18 @@ function undercover(g) {
     screen("undercover", T.of(g.turn + 1, g.players.length), `
       <h1>${T.yours(name(g.turn))}</h1>
       ${holdCard()}
-      <div class="foot"><button class="btn" id="next" disabled>${last ? T.talk : T.pass(name(g.turn + 1))}</button></div>`);
-    wireCard(`<p class="word">${esc(g.turn === g.undercover ? g.odd : g.word)}</p>`, () => { $("#next").disabled = false; });
+      <div class="foot"><button class="btn" id="next" disabled>${last ? T.talk : T.pass(name(g.turn + 1))}</button></div>`, S.colors[g.turn]);
+    const isIt = g.turn === g.undercover;
+    // Both roles get a line of text, so the card looks alike from across the table.
+    wireCard(`<p class="role">${isIt ? T.youAre : T.youAreNot}</p><p class="word">${esc(isIt ? g.odd : g.word)}</p>`, () => { $("#next").disabled = false; });
     $("#next").onclick = () => { if (last) g.phase = "vote"; else g.turn++; render(); };
     return;
   }
   if (g.phase === "vote") {
-    const alive = g.players.map((_, i) => i).filter(i => !g.out.includes(i));
-    const lastOut = g.out.at(-1);
     screen("undercover", "Undercover", `
-      <h1>${lastOut === undefined ? T.starts(name(g.starter)) : T.notUndercover(name(lastOut))}</h1>
-      <p class="sub">${lastOut === undefined ? T.describe : T.voteAgain}</p>
-      <div class="pick names">${alive.map(i => `<button data-i="${i}" aria-pressed="false">${name(i)}</button>`).join("")}</div>
+      <h1>${T.starts(name(g.starter))}</h1>
+      <p class="sub">${T.describe}</p>
+      <div class="pick names">${g.players.map((_, i) => `<button data-i="${i}" aria-pressed="false" style="--accent:${COLORS[S.colors[i]]}">${dot(S.colors[i])}<span>${name(i)}</span></button>`).join("")}</div>
       <div class="foot"><button class="btn" id="out" disabled>${T.chooseOut}</button></div>`);
     let chosen = null;
     app.querySelectorAll(".pick button").forEach(b => b.onclick = () => {
@@ -186,21 +203,28 @@ function undercover(g) {
       $("#out").textContent = T.voteOut(g.players[chosen]);
     });
     $("#out").onclick = () => {
-      g.out.push(chosen);
-      if (chosen === g.undercover) { g.phase = "end"; g.caught = true; }
-      else if (alive.length - 1 <= 2) { g.phase = "end"; g.caught = false; }
+      if (g.phase === "end") return; // a double tap must not score twice
+      g.voted = chosen;
+      g.caught = chosen === g.undercover;
+      g.gain = g.players.map((_, i) => g.caught ? +(i !== g.undercover) : i === g.undercover ? 2 : 0);
+      g.gain.forEach((points, i) => { S.scores[i] += points; });
+      g.phase = "end";
       render();
     };
     return;
   }
+  const ranking = g.players.map((_, i) => i).sort((a, b) => S.scores[b] - S.scores[a]);
   screen("undercover", "Undercover", `
     <h1>${g.caught ? T.caught(name(g.undercover)) : T.away(name(g.undercover))}</h1>
-    <p class="sub">${g.caught ? T.groupWins : T.undercoverWins}</p>
+    <p class="sub">${g.caught ? T.groupPoint : T.undercoverPoints(name(g.voted), name(g.undercover))}</p>
     <dl class="key">
-      <div><dt>Undercover</dt><dd>${name(g.undercover)}</dd></div>
       <div><dt>${T.oddWord}</dt><dd>${esc(g.odd)}</dd></div>
       <div><dt>${T.others}</dt><dd>${esc(g.word)}</dd></div>
     </dl>
+    <h2 class="board-title">${T.score}</h2>
+    <ol class="board">${ranking.map(i => `
+      <li>${dot(S.colors[i])}<span class="who">${name(i)}</span>${g.gain[i] ? `<span class="gain">+${g.gain[i]}</span>` : ""}<b>${S.scores[i]}</b></li>`).join("")}
+    </ol>
     ${endButtons(T.playAgain)}`);
   wireEnd(startUndercover);
 }
@@ -257,7 +281,7 @@ function wave(g) {
 }
 
 /* ---------- plumbing ---------- */
-const endButtons = again => `<div class="foot"><button class="btn" id="again">${again}</button><button class="btn plain" id="home">${T.home}</button></div>`;
+const endButtons = again => `<div class="foot stay"><button class="btn" id="again">${again}</button><button class="btn plain" id="home">${T.home}</button></div>`;
 function wireEnd(again) {
   $("#stop").remove();
   $("#again").onclick = again;
@@ -269,9 +293,6 @@ function render() {
   coverCard = () => {};
   T = TEXT[S.lang] || TEXT.en;
   document.documentElement.lang = S.lang;
-  document.getElementById("leave-title").textContent = T.stopTitle;
-  document.getElementById("leave-yes").textContent = T.stopYes;
-  document.getElementById("leave-no").textContent = T.stopNo;
   save();
   if (!S.game) menu();
   else if (S.game.type === "undercover") undercover(S.game);
@@ -279,7 +300,13 @@ function render() {
 }
 
 const leave = document.getElementById("leave");
-document.getElementById("leave-yes").onclick = () => { leave.close(); goHome(); };
+function ask(title, yes, no, onYes) {
+  document.getElementById("leave-title").textContent = title;
+  document.getElementById("leave-yes").textContent = yes;
+  document.getElementById("leave-no").textContent = no;
+  document.getElementById("leave-yes").onclick = () => { leave.close(); onYes(); };
+  leave.showModal();
+}
 document.getElementById("leave-no").onclick = () => leave.close();
 
 render();

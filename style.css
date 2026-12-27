@@ -56,6 +56,20 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 .game span { font-size: 15px; }
 .game:disabled { background: var(--fill); color: var(--soft); cursor: default; }
 
+/* player colors and scores */
+.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.players .dot { margin-right: 12px; }
+.score { flex: none; color: var(--soft); font-variant-numeric: tabular-nums; }
+.under { display: flex; justify-content: space-between; gap: 16px; }
+.under button { flex: none; min-height: 44px; font-size: 15px; color: var(--soft); }
+.board-title { margin-top: 28px; }
+.board { list-style: none; padding: 0; margin-top: 4px; }
+.board li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.board .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.board .gain { color: var(--soft); }
+.board b { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.foot.stay { position: sticky; bottom: 0; background: var(--bg); margin-bottom: calc(-20px - env(safe-area-inset-bottom)); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
 /* the hold card */
 .card {
   position: relative; overflow: hidden; flex: 1; width: 100%; min-height: 280px; max-height: 460px; margin: 24px 0 0;
@@ -64,12 +78,13 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .card::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform .15s ease-out; }
-.card.holding::before { transform: scaleY(1); transition: transform 1s linear; }
+.card.holding::before { transform: scaleY(1); transition: transform .4s linear; }
 .card.open::before { transform: none; transition: none; }
 .card > div { position: relative; pointer-events: none; max-width: 100%; }
 .card .front { font-weight: 650; background: var(--fill); padding: 8px 16px; border-radius: 12px; }
 .card.open { color: var(--on-accent); justify-content: flex-start; padding-top: 48px; } /* high up, clear of the thumb */
 .card .word { font-size: 38px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.card .role { font-size: 20px; font-weight: 650; margin-bottom: 12px; }
 .card .num { font-size: 112px; line-height: 1; font-weight: 700; }
 .card .ends { margin-top: 16px; }
 
@@ -78,6 +93,9 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 .pick button { min-height: 54px; border-radius: 14px; background: var(--fill); padding: 8px 16px; overflow-wrap: anywhere; }
 .pick button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 650; }
 .names { grid-template-columns: 1fr 1fr; }
+.names button { display: flex; align-items: center; gap: 12px; text-align: left; }
+.names span { min-width: 0; }
+.names [aria-pressed=true] .dot { background: #fff !important; }
 .scale { grid-template-columns: repeat(5, 1fr); }
 .scale button { min-height: 60px; font-size: 22px; padding: 0; }
 .key { margin-top: 24px; }
