@@ -3,9 +3,9 @@ const app = document.getElementById("app");
 const KEY = "party-games";
 const HOLD_MS = 400; // keep in step with .card.holding in style.css
 const MAX_PLAYERS = 20;
-// One per player; white text is readable on all of them.
-const COLORS = ["#c4371f", "#1f5fd1", "#17803d", "#7c3aed", "#b45309", "#c2187a", "#0b7a85", "#6b4a2f", "#4b5563", "#5a7509",
-  "#1e3a8a", "#7f1d3f", "#0f4f3c", "#a21caf", "#856600", "#0369a1", "#4c1d95", "#9c4a45", "#414f28", "#5b6885"];
+// One per player; dark text is readable on all of them.
+const COLORS = ["#ff6f61", "#4db5ff", "#5ddb6a", "#ffd02e", "#ff7ac8", "#b794ff", "#ff9f38", "#2fd9c8", "#b9e635", "#8ea2ff",
+  "#f26bff", "#ffb8a1", "#a0f0c0", "#a6dcff", "#ffb5dd", "#e0b020", "#ff8a8a", "#63e6f5", "#dcc2ff", "#fff07a"];
 
 let S = { lang: /^nl/i.test(navigator.language) ? "nl" : "en", players: [], colors: [], scores: [], used: { pairs: [], cats: [] }, lastGuesser: null, game: null };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
@@ -184,8 +184,8 @@ function undercover(g) {
       ${holdCard()}
       <div class="foot"><button class="btn" id="next" disabled>${last ? T.talk : T.pass(name(g.turn + 1))}</button></div>`, S.colors[g.turn]);
     const isIt = g.turn === g.undercover;
-    // Both roles get a line of text, so the card looks alike from across the table.
-    wireCard(`<p class="role">${isIt ? T.youAre : T.youAreNot}</p><p class="word">${esc(isIt ? g.odd : g.word)}</p>`, () => { $("#next").disabled = false; });
+    // The word comes first, so it sits in the same place on every card.
+    wireCard(`<p class="word">${esc(isIt ? g.odd : g.word)}</p>${isIt ? `<p class="role">${T.youAre}</p>` : ""}`, () => { $("#next").disabled = false; });
     $("#next").onclick = () => { if (last) g.phase = "vote"; else g.turn++; render(); };
     return;
   }
